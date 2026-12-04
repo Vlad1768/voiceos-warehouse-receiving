@@ -1,0 +1,8 @@
+{
+  "invoice_id": "demo-001",
+  "items": [
+    { "sku": "mugs", "name": "Кружки", "expected": 5 },
+    { "sku": "plates", "name": "Тарелки", "expected": 8 },
+    { "sku": "bowls", "name": "Миски", "expected": 6 }
+  ]
+}

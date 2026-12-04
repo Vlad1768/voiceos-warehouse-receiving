@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "tools": {
+    "record_receipt": {
+      "args": {
+        "sku": "mugs",
+        "received_total": 4,
+        "damaged_packaging": 1
+      },
+      "expectedGlanceBlocks": 3
+    }
+  }
+}

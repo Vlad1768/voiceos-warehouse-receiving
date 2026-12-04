@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "com.vibecodenights.warehouse-receiving",
+  "version": "1.0.0",
+  "name": "Голосовая приёмка",
+  "summary": "Кладовщик диктует количество коробок, сверяет итог с накладной и сохраняет его в ведомость.",
+  "publisher": {
+    "id": "pub_vibecodenights",
+    "name": "VIBECODE NIGHTS 2"
+  },
+  "runtime": {
+    "kind": "local-mcp",
+    "command": "bun",
+    "args": [
+      "server.ts"
+    ]
+  },
+  "tools": [
+    {
+      "name": "record_receipt",
+      "title": "Записать приёмку",
+      "description": "Записывает итог приёмки одной позиции накладной demo-001: сколько коробок товара получено всего и у скольких из них помята или повреждена упаковка.\nИспользуй, когда кладовщик вслух называет товар и количество коробок, например «Кружки. Три коробки целые, одна мятая».\n\nКак считать:\n- received_total — ВСЕ полученные коробки, включая мятые. «Три целые и одна мятая» → received_total=4, damaged_packaging=1.\n- «Четыре коробки, из них одна мятая» → received_total=4, damaged_packaging=1 (мятая уже входит в четыре, не прибавляй её).\n- «Пять, все целые» или мятые не названы → damaged_packaging=0.\n- damaged_packaging не может быть больше received_total.\n- Одна команда сообщает итог всей строки, а не добавку к прошлому вызову.\n\nИсправления: если кладовщик поправляет себя («поправка», «нет», «вернее», «точнее», «исправь»), бери ТОЛЬКО последние названные числа. «Четыре, одна мятая. Поправка, всего три, одна из них мятая» → received_total=3, damaged_packaging=1. Товар из начала фразы сохраняется, если в поправке он не назван.\n\nПомятая упаковка не значит, что товар внутри испорчен: не называй его браком и не уменьшай received_total.\n\nЕсли неясен товар или число (не назван товар, прозвучало «несколько», «пара-тройка», два разных итога без слова-поправки), НЕ вызывай инструмент: задай один короткий уточняющий вопрос, например «Сколько коробок кружек всего?».",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "enum": [
+              "mugs",
+              "plates",
+              "bowls"
+            ],
+            "description": "Код товара из накладной demo-001: «кружки» → mugs, «тарелки» → plates, «миски» → bowls."
+          },
+          "received_total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Всего получено коробок, ВКЛЮЧАЯ мятые. «Три целые и одна мятая» → 4."
+          },
+          "damaged_packaging": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Сколько из полученных коробок с помятой или повреждённой упаковкой. Не больше received_total. Не названы → 0."
+          }
+        },
+        "required": [
+          "sku",
+          "received_total",
+          "damaged_packaging"
+        ],
+        "additionalProperties": false
+      },
+      "confirmation": {
+        "schemaVersion": 1,
+        "root": {
+          "type": "card",
+          "title": "Проверьте приёмку",
+          "children": [
+            {
+              "type": "select",
+              "bind": "{{sku}}",
+              "label": "Товар",
+              "required": true,
+              "options": [
+                {
+                  "value": "mugs",
+                  "label": "Кружки"
+                },
+                {
+                  "value": "plates",
+                  "label": "Тарелки"
+                },
+                {
+                  "value": "bowls",
+                  "label": "Миски"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Получено коробок · {{received_total}}",
+              "variant": "subtitle"
+            },
+            {
+              "type": "text",
+              "text": "Из них с повреждённой упаковкой · {{damaged_packaging}}",
+              "variant": "subtitle"
+            },
+            {
+              "type": "text",
+              "text": "Для исправления скажите новое количество.",
+              "variant": "caption"
+            }
+          ],
+          "footer": [
+            {
+              "type": "actions",
+              "items": [
+                {
+                  "label": "Отменить",
+                  "role": "cancel"
+                },
+                {
+                  "label": "Сохранить приёмку",
+                  "role": "confirm",
+                  "color": "accent"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
